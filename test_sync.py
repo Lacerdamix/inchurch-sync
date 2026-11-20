@@ -128,4 +128,11 @@ with contextlib.redirect_stdout(saida):
 assert "AGENDADA" in saida.getvalue() and "youtu.be/estreia" not in saida.getvalue(), saida.getvalue()
 assert "youtu.be/pronto" in saida.getvalue(), saida.getvalue()
 
+# --guardar-login grava um .env que o carregar_env lê de volta, só o dono lê
+import tempfile
+sync.ENV = os.path.join(tempfile.mkdtemp(), ".env")
+sync.guardar_login("a@b.com", "s3n#a=1")
+assert sync.carregar_env() == {"INCHURCH_EMAIL": "a@b.com", "INCHURCH_PASSWORD": "s3n#a=1"}, sync.carregar_env()
+assert os.name == "nt" or os.stat(sync.ENV).st_mode & 0o777 == 0o600
+
 print("ok")

@@ -4,6 +4,7 @@
   python3 sync.py --dry-run               # mostra o que publicaria
   python3 sync.py                         # publica os novos
   python3 sync.py --canal @SuaIgreja      # descobre o id do canal do YouTube (para o igreja.json)
+  python3 sync.py --guardar-login EMAIL   # pede a senha e grava o .env (para rodar numa máquina própria)
 
 Configuração da igreja no igreja.json (ver igreja.exemplo.json): canal, data de corte, como os títulos
 dos vídeos são escritos, nomes de culto genéricos, destaques. Credenciais em variáveis de ambiente
@@ -14,6 +15,7 @@ Dedupe: a própria InChurch é o controle do que já foi publicado (id do vídeo
 """
 import argparse
 import base64
+import getpass
 import json
 import os
 import re
@@ -22,8 +24,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
 
 from igreja import carregar_igreja
 
@@ -31,7 +32,8 @@ FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id={}"
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "m": "http://search.yahoo.com/mrss/"}
 # API interna do painel admin.inchurch.com.br (não documentada) — se quebrar, conferir no DevTools do painel.
 API = "https://www.inradar.com.br/api"
-FUSO = ZoneInfo("America/Sao_Paulo")
+# ponytail: fuso fixo; ZoneInfo quebra no Windows (sem banco de fusos). Brasília sem horário de verão desde 2019.
+FUSO = timezone(timedelta(hours=-3))
 YT_ID = re.compile(r"(?:v=|youtu\.be/|embed/|live/|shorts/)([\w-]{11})")
 CANAL_ID = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"')
 
@@ -249,13 +251,23 @@ def segmentacao(basic_user):
             "regional": None, "tertiarygroup": None, "small_groups": []}
 
 
+ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+
+
 def carregar_env():
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if not os.path.exists(path):
+    if not os.path.exists(ENV):
         return {}
-    with open(path) as f:
+    with open(ENV) as f:
         pares = (l.split("=", 1) for l in f if "=" in l and not l.lstrip().startswith("#"))
         return {k.strip(): v.strip().strip("'\"") for k, v in pares}
+
+
+def guardar_login(email, senha):
+    """Grava o .env legível só pelo usuário. ponytail: senha com espaço ou aspas nas pontas não sobrevive ao
+    carregar_env; se aparecer, gravar entre aspas."""
+    with os.fdopen(os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write(f"INCHURCH_EMAIL={email}\nINCHURCH_PASSWORD={senha}\n")
+    os.chmod(ENV, 0o600)  # se já existia, o modo do os.open não vale
 
 
 def main():
@@ -264,7 +276,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="só mostra, não publica")
     ap.add_argument("--limite", type=int, help="publica no máximo N (os mais antigos primeiro)")
     ap.add_argument("--canal", metavar="@handle", help="imprime o id do canal do YouTube e sai")
+    ap.add_argument("--guardar-login", metavar="email", help="pede a senha e grava o .env ao lado deste arquivo")
     a = ap.parse_args()
+    if a.guardar_login:
+        guardar_login(a.guardar_login, getpass.getpass("Senha do painel InChurch (as letras não aparecem): "))
+        print("Pronto, pode fechar esta janela.")
+        return
     if a.canal:
         print(descobrir_canal(a.canal if a.canal.startswith("@") else "@" + a.canal))
         return
