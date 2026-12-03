@@ -208,7 +208,7 @@ python3 codigo/sync.py --dry-run --config igreja.json
 python3 codigo/live.py --dry-run --config igreja.json
 ```
 
-O primeiro mostra o que seria publicado, já descontando o que está no app; o segundo deve terminar com "Sem live no ar" (fora do culto). Erro de login: repita o N4. Mostre as linhas com data, pergunte se pode publicar de verdade e rode `python3 codigo/sync.py --config igreja.json`.
+O primeiro mostra o que seria publicado, já descontando o que está no app; o segundo deve terminar com "Sem live no ar" (fora do culto). Erro de login: repita o N4. Se aparecer "Defina INCHURCH_APP_ID", o e-mail tem mais de um app: pergunte qual é o da igreja entre as opções mostradas e acrescente a linha `INCHURCH_APP_ID=<número>` em `codigo/.env` (repetir o N4 depois não apaga essa linha). Mostre as linhas com data, pergunte se pode publicar de verdade e rode `python3 codigo/sync.py --config igreja.json`.
 
 ### N6. Agendar
 

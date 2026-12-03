@@ -263,10 +263,16 @@ def carregar_env():
 
 
 def guardar_login(email, senha):
-    """Grava o .env legível só pelo usuário. ponytail: senha com espaço ou aspas nas pontas não sobrevive ao
+    """Grava o login no .env legível só pelo usuário. Troca só INCHURCH_EMAIL e INCHURCH_PASSWORD: as outras linhas
+    (INCHURCH_APP_ID, comentários) ficam. ponytail: senha com espaço ou aspas nas pontas não sobrevive ao
     carregar_env; se aparecer, gravar entre aspas."""
+    outras = []
+    if os.path.exists(ENV):
+        with open(ENV) as f:
+            outras = [l if l.endswith("\n") else l + "\n" for l in f
+                      if l.split("=", 1)[0].strip() not in ("INCHURCH_EMAIL", "INCHURCH_PASSWORD")]
     with os.fdopen(os.open(ENV, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
-        f.write(f"INCHURCH_EMAIL={email}\nINCHURCH_PASSWORD={senha}\n")
+        f.write(f"INCHURCH_EMAIL={email}\nINCHURCH_PASSWORD={senha}\n" + "".join(outras))
     os.chmod(ENV, 0o600)  # se já existia, o modo do os.open não vale
 
 
