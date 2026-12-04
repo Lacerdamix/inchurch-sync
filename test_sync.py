@@ -128,4 +128,22 @@ with contextlib.redirect_stdout(saida):
 assert "AGENDADA" in saida.getvalue() and "youtu.be/estreia" not in saida.getvalue(), saida.getvalue()
 assert "youtu.be/pronto" in saida.getvalue(), saida.getvalue()
 
+# --guardar-login grava um .env que o carregar_env lê de volta, só o dono lê
+import tempfile
+with tempfile.TemporaryDirectory() as pasta:
+    sync.ENV = os.path.join(pasta, ".env")
+    sync.guardar_login("a@b.com", "s3n#a=1")
+    assert sync.carregar_env() == {"INCHURCH_EMAIL": "a@b.com", "INCHURCH_PASSWORD": "s3n#a=1"}, sync.carregar_env()
+    assert os.name == "nt" or os.stat(sync.ENV).st_mode & 0o777 == 0o600
+
+    # repetir o N4 troca só o login: INCHURCH_APP_ID e as outras linhas ficam
+    with open(sync.ENV, "a") as f:
+        f.write("# app escolhido no N5\nINCHURCH_APP_ID=7\n")
+    sync.guardar_login("c@d.com", "nova")
+    assert sync.carregar_env() == {"INCHURCH_EMAIL": "c@d.com", "INCHURCH_PASSWORD": "nova", "INCHURCH_APP_ID": "7"}, \
+        sync.carregar_env()
+    with open(sync.ENV) as f:
+        assert "# app escolhido no N5\n" in f.read()
+    assert os.name == "nt" or os.stat(sync.ENV).st_mode & 0o777 == 0o600
+
 print("ok")

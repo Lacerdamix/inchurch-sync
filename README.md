@@ -17,7 +17,7 @@ Nada é publicado duas vezes: o próprio app é a referência do que já foi.
 
 ## O que você precisa
 
-- Um computador Mac ou Windows, só para a instalação (depois pode ficar desligado).
+- Um computador Mac ou Windows, só para a instalação (depois pode ficar desligado). Ou, para o aviso de live chegar na hora, um computador que fique sempre ligado, como o PC da mídia ou um computador antigo da igreja.
 - Um assistente instalado: o [Claude Code](https://claude.com/claude-code) ou o [Codex](https://developers.openai.com/codex). Qualquer um dos dois serve; cada um faz parte dos planos pagos da sua empresa (Claude ou ChatGPT).
 - Uma conta no [GitHub](https://github.com/signup), gratuita. Se não tiver, dá para criar durante a instalação.
 - O e-mail e a senha de quem acessa o painel da InChurch da igreja.
@@ -73,12 +73,9 @@ A instalação usa o GitHub Actions, o agendador gratuito do GitHub, para não p
 - Para as **pregações**, isso quase não importa: se atrasar, a Palavra entra mais tarde no mesmo dia.
 - Para o **aviso de live**, o push pode chegar atrasado ou não chegar.
 
-Se a igreja quiser o aviso na hora, o caminho confiável é rodar os mesmos scripts, com agendamento a cada 5 minutos, numa máquina que fique sempre ligada. Há duas opções:
+Se a igreja quiser o aviso na hora, rode o inchurch-sync **num computador que fique sempre ligado**: o PC da mídia ou um computador antigo da igreja, na tomada e na internet. O próprio assistente instala: nesse computador, abra o Claude Code ou o Codex, escreva `instalar` (ou envie o [INSTALAR.md](https://raw.githubusercontent.com/Lacerdamix/inchurch-sync/main/INSTALAR.md)) e, quando ele perguntar onde vai rodar, escolha **neste computador**. Se a igreja já tinha instalado pelo GitHub, ele aproveita a configuração e desliga os agendamentos de lá. Não custa nada além da luz, mas se o computador desligar ou a internet cair, o aviso para até ele voltar.
 
-- **Um computador antigo** que a igreja já tenha, ligado na tomada e na internet o tempo todo. Não custa nada além da luz, mas se ele desligar ou a internet cair, o aviso para.
-- **Um servidor alugado (VPS)**, que fica num datacenter e custa uma mensalidade pequena. Não depende da luz nem da internet da igreja.
-
-Nos dois casos a configuração é feita à mão por alguém técnico; esta instalação não cuida disso.
+Quem preferir um servidor alugado (VPS), que não depende da luz nem da internet da igreja, encontra o caminho manual em [docs/avancado.md](docs/avancado.md).
 
 O plano gratuito do GitHub dá 2.000 minutos por mês em repositório privado. A instalação mostra a estimativa para os seus horários; uma igreja com três cultos por semana fica perto de 800.
 
